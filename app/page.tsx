@@ -1230,7 +1230,7 @@ export default function Home() {
             </div>
 
             <div className="reveal-item flex flex-col gap-5">
-              <div className="flex-1 rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/60 p-6 md:p-8 backdrop-blur-sm shadow-xl shadow-zinc-950/5">
+              <div className="rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/60 p-6 md:p-8 backdrop-blur-sm shadow-xl shadow-zinc-950/5">
                 <span className="text-red-700 text-[11px] font-black uppercase tracking-[0.3em] block">
                   Detalhes do serviço
                 </span>
