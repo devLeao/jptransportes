@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { FormEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import Image from 'next/image';
 
 const whatsappNumber = '5531973522505';
@@ -127,80 +127,114 @@ const services = [
 type FleetPhoto = {
   label: string;
   src: string;
-  fallback?: string;
   type?: 'image' | 'video';
+  position?: string;
 };
+
+type FleetGroup = 'onibus' | 'double-deck' | 'van' | 'executivo';
 
 type FleetVehicle = {
   name: string;
   category: string;
+  group: FleetGroup;
   capacity: string;
   description: string;
+  features?: string[];
+  idealFor?: string[];
+  badge?: string;
   photos: FleetPhoto[];
 };
 
+const buildWhatsAppUrl = (message: string) =>
+  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+const trackWhatsAppClick = (event: ReactMouseEvent<HTMLAnchorElement>, url: string) => {
+  if (typeof window.gtag_report_conversion === 'function') {
+    event.preventDefault();
+    window.gtag_report_conversion(url);
+  }
+};
+
+const doubleDeckFeatures = [
+  'Ar-condicionado',
+  'Televisão',
+  'Som para guia',
+  '2 geladeiras',
+  'Luz noturna interna',
+  'Banheiro',
+];
+
 const fleet: FleetVehicle[] = [
   {
-    name: 'Ônibus preto Mercedes',
-    category: 'Rodoviário',
-    capacity: '46 lugares',
+    name: 'Marcopolo Paradiso DD',
+    category: 'Double deck',
+    group: 'double-deck',
+    capacity: '53 lugares · 44 semi-leito + 9 leito',
     description:
-      'Ônibus executivo para viagens, excursões e fretamento de grupos grandes com conforto e segurança.',
+      'Double decker Paradiso 1800 Double Class Luxo, com poltronas semi-leito no piso superior e leito no inferior. Ideal para viagens longas, excursões e turismo com muito conforto.',
+    features: doubleDeckFeatures,
+    badge: 'Novo na frota',
     photos: [
-      { label: 'Externa', src: '/frota/onibuspretomercedes.png' },
-      { label: 'Interna', src: '/frota/internaonibuspretomercedes.jpeg' },
+      { label: 'Lateral', src: '/frota/marcopolo-dd-lateral.jpg', position: 'center 62%' },
+      { label: 'Traseira lateral', src: '/frota/marcopolo-dd-traseira-lateral.jpg', position: 'center 62%' },
+      { label: 'Frente', src: '/frota/marcopolo-dd-frente.jpg', position: 'center 45%' },
+      { label: 'Traseira', src: '/frota/marcopolo-dd-traseira.jpg', position: 'center 45%' },
+      { label: 'Poltrona leito', src: '/frota/marcopolo-dd-interna.jpg', position: 'center 40%' },
     ],
   },
   {
     name: 'Ônibus Volvo',
     category: 'Rodoviário',
+    group: 'onibus',
     capacity: '53 lugares',
     description:
       'Veículo amplo para rotas corporativas, turismo e viagens com atendimento estruturado para grupos.',
+    idealFor: ['Rotas corporativas', 'Turismo', 'Viagens em grupo'],
     photos: [
       { label: 'Externa', src: '/frota/onibusvolvo.jpeg' },
       { label: 'Interna', src: '/frota/onibusvolvointerna.jpeg' },
     ],
   },
   {
-    name: 'Ônibus Scania',
-    category: 'Rodoviário',
-    capacity: '46 lugares',
+    name: 'Busscar Panorâmico DD',
+    category: 'Double deck',
+    group: 'double-deck',
+    capacity: '53 lugares · semi-leito luxo',
     description:
-      'Ônibus rodoviário para viagens, fretamento e excursões com estrutura confortável para grupos.',
+      'Double decker panorâmico Semi Leito Luxo, com 44 poltronas semi-leito no piso superior e 9 leito no inferior. Viagens longas com conforto, segurança e estrutura completa.',
+    features: doubleDeckFeatures,
+    badge: 'Novo na frota',
     photos: [
-      { label: 'Externa', src: '/frota/scania.jpeg' },
-      { label: 'Interna', src: '/frota/scaniainterna.jpeg' },
+      { label: 'Lateral', src: '/frota/busscar-dd-lateral.jpg', position: 'center 70%' },
+      { label: 'Lateral 2', src: '/frota/busscar-dd-lateral-2.jpg', position: 'center 70%' },
+      { label: 'Traseira lateral', src: '/frota/busscar-dd-traseira-lateral.jpg', position: 'center 52%' },
+      { label: 'Frente', src: '/frota/busscar-dd-frente.jpg', position: 'center 45%' },
+      { label: 'Traseira', src: '/frota/busscar-dd-traseira.jpg', position: 'center 45%' },
+      { label: 'Salão superior', src: '/frota/busscar-dd-interna.jpg', position: 'center 45%' },
+      { label: 'Poltronas', src: '/frota/busscar-dd-interna-2.jpg', position: 'center 45%' },
     ],
   },
   {
     name: 'Ônibus Comil DD',
     category: 'Double deck',
+    group: 'double-deck',
     capacity: '60 lugares',
     description:
       'Modelo double deck indicado para viagens de longa distância, turismo e operações premium em grupo.',
+    idealFor: ['Longa distância', 'Turismo', 'Grupos grandes'],
     photos: [
       { label: 'Externa', src: '/frota/dd.jpeg' },
       { label: 'Interna', src: '/frota/internodd.jpeg' },
     ],
   },
   {
-    name: 'Double Decker panorâmico',
-    category: 'Double deck',
-    capacity: '55 lugares semi leito',
-    description:
-      'Ônibus panorâmico com tomadas, banheiro, ar condicionado, geladeira e cafeteira para viagens com conforto e segurança.',
-    photos: [
-      { label: 'Externa', src: '/frota/DoubleDeckerpanorâmico.jpeg' },
-      { label: 'Interna', src: '/frota/DoubleDeckerpanorâmicointerno.jpeg' },
-    ],
-  },
-  {
-    name: 'Ônibus Buscar LD',
+    name: 'Ônibus Busscar LD',
     category: 'Low driver',
+    group: 'onibus',
     capacity: '44 lugares',
     description:
       'Opção rodoviária confortável para excursões, fretamento e deslocamentos planejados com alta capacidade.',
+    idealFor: ['Excursões', 'Fretamento', 'Viagens planejadas'],
     photos: [
       { label: 'Externa', src: '/frota/ld.jpeg' },
       { label: 'Interna', src: '/frota/internold.jpeg' },
@@ -209,9 +243,11 @@ const fleet: FleetVehicle[] = [
   {
     name: 'Van 313 Mercedes',
     category: 'Van executiva',
+    group: 'van',
     capacity: '15 lugares',
     description:
       'Van versátil para transfers, eventos, empresas e grupos menores que precisam de agilidade.',
+    idealFor: ['Transfers', 'Eventos', 'Empresas'],
     photos: [
       { label: 'Externa', src: '/frota/van313.jpeg' },
     ],
@@ -219,9 +255,11 @@ const fleet: FleetVehicle[] = [
   {
     name: 'Van 415 Mercedes',
     category: 'Van executiva',
+    group: 'van',
     capacity: '15 lugares',
     description:
       'Ideal para grupos médios, transporte empresarial, passeios e deslocamentos com mais flexibilidade.',
+    idealFor: ['Transporte empresarial', 'Passeios', 'Grupos médios'],
     photos: [
       { label: 'Externa', src: '/frota/van415.jpeg' },
       { label: 'Interna', src: '/frota/van415interna.jpeg' },
@@ -230,9 +268,11 @@ const fleet: FleetVehicle[] = [
   {
     name: 'Van 515 Mercedes',
     category: 'Van executiva',
+    group: 'van',
     capacity: '17 lugares',
     description:
       'Van de maior capacidade para operações em grupo, fretamento e viagens curtas com conforto.',
+    idealFor: ['Fretamento', 'Viagens curtas', 'Grupos'],
     photos: [
       { label: 'Externa', src: '/frota/van515.jpeg' },
       { label: 'Interna', src: '/frota/van515interna.jpeg' },
@@ -241,9 +281,11 @@ const fleet: FleetVehicle[] = [
   {
     name: 'Carro privado',
     category: 'Executivo',
+    group: 'executivo',
     capacity: '7 lugares',
     description:
       'Atendimento privativo para executivos, aeroportos e deslocamentos discretos com mais conforto.',
+    idealFor: ['Executivos', 'Aeroportos', 'Atendimento privativo'],
     photos: [
       { label: 'Externa', src: '/frota/carroprivado.mp4', type: 'video' },
       { label: 'Interna', src: '/frota/privadointerno.jpeg' },
@@ -251,19 +293,56 @@ const fleet: FleetVehicle[] = [
   },
 ];
 
+const fleetFilters: { id: 'todos' | FleetGroup; label: string }[] = [
+  { id: 'todos', label: 'Todos' },
+  { id: 'double-deck', label: 'Double deck' },
+  { id: 'onibus', label: 'Ônibus' },
+  { id: 'van', label: 'Vans' },
+  { id: 'executivo', label: 'Executivo' },
+];
+
+const isVideoSrc = (photo: FleetPhoto) => photo.type === 'video' || photo.src.endsWith('.mp4');
+
+function CheckIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
 function FleetCard({ vehicle }: { vehicle: FleetVehicle }) {
   const [activePhoto, setActivePhoto] = useState(0);
-  const currentPhoto = vehicle.photos[activePhoto];
-  const isVideo = currentPhoto.type === 'video' || currentPhoto.src.endsWith('.mp4');
+  const totalPhotos = vehicle.photos.length;
+  const currentPhoto = vehicle.photos[activePhoto] ?? vehicle.photos[0];
+  const isVideo = isVideoSrc(currentPhoto);
+  const quoteUrl = buildWhatsAppUrl(
+    `Olá! Vi o veículo ${vehicle.name} no site da JP Transportes e gostaria de solicitar um orçamento.`
+  );
+
+  const changePhoto = (direction: 1 | -1) => {
+    setActivePhoto((prev) => (prev + direction + totalPhotos) % totalPhotos);
+  };
 
   return (
-    <article className="group h-full overflow-hidden rounded-[18px] border border-white/12 bg-white dark:border-white/10 dark:bg-[#09090b] shadow-xl shadow-black/16 transition-all duration-500 hover:border-white/25 hover:shadow-2xl hover:shadow-black/24">
-      <div className="relative h-[300px] sm:h-[360px] lg:h-[430px] overflow-hidden bg-zinc-900">
+    <article className="group/card flex h-full flex-col overflow-hidden rounded-[24px] border border-zinc-200 bg-white shadow-xl shadow-zinc-950/10 transition-all duration-500 hover:border-red-700/50 hover:shadow-2xl hover:shadow-red-950/10 dark:border-white/10 dark:bg-[#0c0c0e] dark:shadow-black/40">
+      <div className="relative h-[320px] sm:h-[380px] lg:h-[440px] overflow-hidden bg-zinc-900">
         {isVideo ? (
           <video
             key={currentPhoto.src}
             src={currentPhoto.src}
-            className="h-full w-full object-cover transition-[filter] duration-500 group-hover:brightness-105"
+            className="media-fade h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-[1.03]"
             autoPlay
             muted
             loop
@@ -273,57 +352,170 @@ function FleetCard({ vehicle }: { vehicle: FleetVehicle }) {
           <Image
             key={currentPhoto.src}
             src={currentPhoto.src}
-            alt={`${vehicle.name} - foto ${currentPhoto.label.toLowerCase()}`}
+            alt={`${vehicle.name} - ${currentPhoto.label.toLowerCase()}`}
             fill
-            sizes="(min-width: 1280px) 600px, (min-width: 1024px) 540px, (min-width: 640px) 460px, 82vw"
+            sizes="(min-width: 1280px) 600px, (min-width: 1024px) 540px, (min-width: 640px) 460px, 86vw"
             draggable={false}
-            className="h-full w-full object-cover transition-[filter] duration-500 group-hover:brightness-105"
+            style={{ objectPosition: currentPhoto.position ?? 'center' }}
+            className="media-fade object-cover transition-transform duration-700 group-hover/card:scale-[1.03]"
           />
         )}
 
-        <div className="absolute top-4 left-4 bg-red-700 text-white text-[10px] font-black uppercase tracking-[0.22em] px-3 py-2 rounded-full shadow-lg shadow-black/20">
-          {vehicle.category}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/10" />
+
+        <div className="absolute left-4 right-4 top-4 flex items-start justify-between gap-3">
+          <span className="rounded-full bg-red-700 px-3 py-2 text-[10px] font-black uppercase tracking-[0.22em] text-white shadow-lg shadow-black/25">
+            {vehicle.category}
+          </span>
+
+          {vehicle.badge && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-[10px] font-black uppercase tracking-[0.18em] text-red-700 shadow-lg shadow-black/25 backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-red-600" />
+              </span>
+              {vehicle.badge}
+            </span>
+          )}
+        </div>
+
+        {totalPhotos > 1 && (
+          <>
+            <button
+              type="button"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => changePhoto(-1)}
+              className="absolute left-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-zinc-950 md:opacity-0 md:group-hover/card:opacity-100"
+              aria-label={`Foto anterior do ${vehicle.name}`}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => changePhoto(1)}
+              className="absolute right-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-zinc-950 md:opacity-0 md:group-hover/card:opacity-100"
+              aria-label={`Próxima foto do ${vehicle.name}`}
+            >
+              →
+            </button>
+          </>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 md:p-6">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-white/60">
+              {currentPhoto.label}
+            </p>
+            <h4 className="mt-2 text-2xl md:text-3xl font-black uppercase leading-[0.95] tracking-tighter text-white drop-shadow-xl">
+              {vehicle.name}
+            </h4>
+            <p className="mt-2 text-[11px] font-black uppercase tracking-[0.2em] text-red-400">
+              {vehicle.capacity}
+            </p>
+          </div>
+
+          {totalPhotos > 1 && (
+            <span className="shrink-0 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-[10px] font-black tracking-[0.2em] text-white/85 backdrop-blur">
+              {String(activePhoto + 1).padStart(2, '0')} / {String(totalPhotos).padStart(2, '0')}
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="p-4 md:p-5">
-        <div className={`relative z-20 mb-4 grid gap-2 ${
-          vehicle.photos.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
-        }`}>
+      {totalPhotos > 1 && (
+        <div className="relative z-20 flex gap-2 overflow-x-auto px-5 pt-4 md:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {vehicle.photos.map((photo, index) => (
             <button
               type="button"
-              key={photo.label}
+              key={photo.src}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => setActivePhoto(index)}
-              className={`min-h-11 rounded-xl border px-3 text-[10px] font-black uppercase tracking-[0.14em] transition-all ${
+              className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-900 transition-all duration-300 ${
                 activePhoto === index
-                  ? 'border-red-700 bg-red-700 text-white shadow-lg shadow-red-900/20'
-                  : 'border-zinc-300 bg-white text-zinc-950 hover:border-red-700 hover:bg-red-50 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white dark:hover:text-zinc-950'
+                  ? 'ring-2 ring-red-700 ring-offset-2 ring-offset-white dark:ring-offset-[#0c0c0e]'
+                  : 'opacity-55 hover:opacity-100'
               }`}
+              aria-label={`Ver foto: ${photo.label}`}
             >
-              {vehicle.photos.length === 1
-                ? `Somente ${photo.label.toLowerCase()}`
-                : `Ver ${photo.label.toLowerCase()}`}
+              {isVideoSrc(photo) ? (
+                <span className="grid h-full w-full place-items-center text-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="6 4 20 12 6 20 6 4" />
+                  </svg>
+                </span>
+              ) : (
+                <Image
+                  src={photo.src}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  draggable={false}
+                  style={{ objectPosition: photo.position ?? 'center' }}
+                  className="object-cover"
+                />
+              )}
             </button>
           ))}
         </div>
+      )}
 
-        <p className="text-red-700 text-[11px] font-black uppercase tracking-[0.25em] mb-3">
-          {vehicle.capacity}
-        </p>
-        <h4 className="text-lg md:text-xl font-black uppercase tracking-tight text-zinc-900 dark:text-white">
-          {vehicle.name}
-        </h4>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <div className="flex flex-1 flex-col p-5 md:p-6">
+        <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
           {vehicle.description}
         </p>
+
+        {vehicle.features && (
+          <ul className="mt-5 grid grid-cols-2 gap-2">
+            {vehicle.features.map((feature) => (
+              <li
+                key={feature}
+                className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-[12px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200"
+              >
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-red-700/10 text-red-700 dark:bg-red-500/15 dark:text-red-400">
+                  <CheckIcon />
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!vehicle.features && vehicle.idealFor && (
+          <div className="mt-5">
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-400 dark:text-white/45">
+              Ideal para
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {vehicle.idealFor.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-[12px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-auto pt-6">
+          <a
+            href={quoteUrl}
+            onClick={(event) => trackWhatsAppClick(event, quoteUrl)}
+            className="group/cta flex w-full items-center justify-between gap-4 rounded-xl bg-zinc-950 px-5 py-4 text-[11px] font-black uppercase tracking-[0.18em] text-white transition-all duration-300 hover:bg-red-700 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-red-700 dark:hover:text-white"
+          >
+            Orçamento deste veículo
+            <span className="transition-transform duration-300 group-hover/cta:translate-x-1">→</span>
+          </a>
+        </div>
       </div>
     </article>
   );
 }
 
-function FleetCarousel() {
+function FleetCarousel({ vehicles }: { vehicles: FleetVehicle[] }) {
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const scrollFrame = useRef(0);
   const animationFrame = useRef(0);
@@ -421,14 +613,18 @@ function FleetCarousel() {
     return card.offsetLeft - (carousel.clientWidth - card.clientWidth) / 2;
   };
 
+  const goToCard = (index: number) => {
+    animateCarouselTo(getCardOffset(index));
+    setActiveIndex(index);
+  };
+
   const scrollFleet = (direction: 'prev' | 'next') => {
     const nextIndex =
       direction === 'next'
-        ? Math.min(activeIndex + 1, fleet.length - 1)
+        ? Math.min(activeIndex + 1, vehicles.length - 1)
         : Math.max(activeIndex - 1, 0);
 
-    animateCarouselTo(getCardOffset(nextIndex));
-    setActiveIndex(nextIndex);
+    goToCard(nextIndex);
   };
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -469,39 +665,47 @@ function FleetCarousel() {
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const carousel = carouselRef.current;
 
-    if (!carousel) return;
+    if (!carousel || !dragState.current.isDragging) return;
 
     dragState.current.isDragging = false;
-    carousel.releasePointerCapture(event.pointerId);
+
+    if (carousel.hasPointerCapture(event.pointerId)) {
+      carousel.releasePointerCapture(event.pointerId);
+    }
+
     carousel.classList.remove('cursor-grabbing');
 
     const closestIndex = getClosestCardIndex();
-    setActiveIndex(closestIndex);
-    animateCarouselTo(getCardOffset(closestIndex));
+    goToCard(closestIndex);
   };
+
+  const hasMultiple = vehicles.length > 1;
 
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute left-0 top-0 z-10 h-[calc(100%-3rem)] w-10 bg-gradient-to-r from-zinc-50 via-zinc-50/80 to-transparent dark:from-[#120507] dark:via-[#120507]/55 md:w-16" />
-      <div className="pointer-events-none absolute right-0 top-0 z-10 h-[calc(100%-3rem)] w-10 bg-gradient-to-l from-zinc-50 via-zinc-50/80 to-transparent dark:from-[#120507] dark:via-[#120507]/55 md:w-16" />
+      {hasMultiple && (
+        <>
+          <button
+            type="button"
+            onClick={() => scrollFleet('prev')}
+            disabled={activeIndex === 0}
+            className="absolute left-2 top-[38%] z-20 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-zinc-200 bg-white/95 text-zinc-950 shadow-xl shadow-zinc-950/15 backdrop-blur transition-all duration-300 hover:-translate-x-0.5 hover:border-red-700 hover:bg-red-700 hover:text-white disabled:pointer-events-none disabled:opacity-0 dark:border-white/15 dark:bg-white/90 md:grid xl:-left-7"
+            aria-label="Ver veículo anterior"
+          >
+            ←
+          </button>
 
-      <button
-        type="button"
-        onClick={() => scrollFleet('prev')}
-        className="absolute left-2 top-[42%] z-20 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-zinc-200 bg-white/95 text-zinc-950 shadow-xl shadow-zinc-950/15 backdrop-blur transition-all duration-300 hover:-translate-x-0.5 hover:border-red-700 hover:bg-red-700 hover:text-white dark:border-white/15 dark:bg-white/90 md:grid xl:-left-7"
-        aria-label="Ver veículo anterior"
-      >
-        ←
-      </button>
-
-      <button
-        type="button"
-        onClick={() => scrollFleet('next')}
-        className="absolute right-2 top-[42%] z-20 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-zinc-200 bg-white/95 text-zinc-950 shadow-xl shadow-zinc-950/15 backdrop-blur transition-all duration-300 hover:translate-x-0.5 hover:border-red-700 hover:bg-red-700 hover:text-white dark:border-white/15 dark:bg-white/90 md:grid xl:-right-7"
-        aria-label="Ver próximo veículo"
-      >
-        →
-      </button>
+          <button
+            type="button"
+            onClick={() => scrollFleet('next')}
+            disabled={activeIndex === vehicles.length - 1}
+            className="absolute right-2 top-[38%] z-20 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-zinc-200 bg-white/95 text-zinc-950 shadow-xl shadow-zinc-950/15 backdrop-blur transition-all duration-300 hover:translate-x-0.5 hover:border-red-700 hover:bg-red-700 hover:text-white disabled:pointer-events-none disabled:opacity-0 dark:border-white/15 dark:bg-white/90 md:grid xl:-right-7"
+            aria-label="Ver próximo veículo"
+          >
+            →
+          </button>
+        </>
+      )}
 
       <div
         ref={carouselRef}
@@ -517,13 +721,13 @@ function FleetCarousel() {
         onScroll={handleCarouselScroll}
         className="fleet-carousel flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto pb-6 select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       >
-        {fleet.map((vehicle, index) => (
+        {vehicles.map((vehicle, index) => (
           <div
             key={vehicle.name}
-            className={`min-w-[82vw] snap-center sm:min-w-[460px] lg:min-w-[540px] xl:min-w-[600px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`min-w-[86vw] snap-center sm:min-w-[460px] lg:min-w-[540px] xl:min-w-[600px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               activeIndex === index
                 ? 'scale-100 opacity-100'
-                : 'scale-[0.965] opacity-70'
+                : 'scale-[0.965] opacity-60'
             }`}
           >
             <FleetCard vehicle={vehicle} />
@@ -531,12 +735,103 @@ function FleetCarousel() {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-center md:justify-start">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-white/65">
-          Arraste para ver a frota completa
+      <div className="mt-4 flex flex-col items-center gap-4 md:flex-row md:justify-between">
+        <div className="flex items-center gap-4">
+          <span className="text-sm font-black tracking-[0.2em] text-zinc-950 dark:text-white">
+            {String(activeIndex + 1).padStart(2, '0')}
+            <span className="text-zinc-400 dark:text-white/40"> / {String(vehicles.length).padStart(2, '0')}</span>
+          </span>
+
+          {hasMultiple && (
+            <div className="flex items-center gap-1.5">
+              {vehicles.map((vehicle, index) => (
+                <button
+                  type="button"
+                  key={`${vehicle.name}-dot`}
+                  onClick={() => goToCard(index)}
+                  className="grid h-6 place-items-center"
+                  aria-label={`Ir para ${vehicle.name}`}
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-500 ${
+                      activeIndex === index
+                        ? 'w-8 bg-red-700'
+                        : 'w-3 bg-zinc-300 hover:bg-zinc-400 dark:bg-white/25 dark:hover:bg-white/50'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-white/55">
+          Arraste ou use as setas para ver a frota
         </p>
       </div>
     </div>
+  );
+}
+
+function FleetShowcase() {
+  const [filter, setFilter] = useState<'todos' | FleetGroup>('todos');
+  const vehicles = filter === 'todos' ? fleet : fleet.filter((vehicle) => vehicle.group === filter);
+
+  const countFor = (id: 'todos' | FleetGroup) =>
+    id === 'todos' ? fleet.length : fleet.filter((vehicle) => vehicle.group === id).length;
+
+  return (
+    <>
+      <div className="mb-8 md:mb-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {fleetFilters.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              onClick={() => setFilter(item.id)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-[11px] font-black uppercase tracking-[0.16em] transition-all duration-300 ${
+                filter === item.id
+                  ? 'border-red-700 bg-red-700 text-white shadow-lg shadow-red-900/25'
+                  : 'border-zinc-300 bg-white text-zinc-700 hover:border-red-700 hover:text-red-700 dark:border-white/15 dark:bg-white/5 dark:text-white/80 dark:hover:border-white dark:hover:text-white'
+              }`}
+            >
+              {item.label}
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                  filter === item.id
+                    ? 'bg-white/20 text-white'
+                    : 'bg-zinc-100 text-zinc-500 dark:bg-white/10 dark:text-white/60'
+                }`}
+              >
+                {countFor(item.id)}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 lg:min-w-[420px]">
+          {[
+            { value: String(fleet.length), label: 'Veículos' },
+            { value: '60', label: 'Lugares máx.' },
+            { value: String(countFor('double-deck')), label: 'Double decks' },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-zinc-200 bg-white/80 px-4 py-3 text-center backdrop-blur dark:border-white/10 dark:bg-white/[0.04]"
+            >
+              <p className="text-2xl md:text-3xl font-black tracking-tighter text-zinc-950 dark:text-white">
+                {stat.value}
+              </p>
+              <p className="mt-1 text-[9px] md:text-[10px] font-black uppercase tracking-[0.18em] text-zinc-500 dark:text-white/55">
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <FleetCarousel key={filter} vehicles={vehicles} />
+    </>
   );
 }
 
@@ -580,12 +875,21 @@ export default function Home() {
   useEffect(() => {
     const totalPhotos = currentService.photos.length;
 
-    const interval = setInterval(() => {
+    const timeout = setTimeout(() => {
       setActivePhoto((prev) => (prev + 1) % totalPhotos);
-    }, 3800);
+    }, 4500);
 
-    return () => clearInterval(interval);
-  }, [currentService.photos]);
+    return () => clearTimeout(timeout);
+  }, [activePhoto, currentService.photos]);
+
+  const selectService = (index: number) => {
+    setActiveService(index);
+    setActivePhoto(0);
+  };
+
+  const serviceQuoteUrl = buildWhatsAppUrl(
+    `Olá! Gostaria de um orçamento de ${currentService.title} com a JP Transportes e Viagens.`
+  );
 
   const nextService = () => {
     setActiveService((prev) => (prev + 1) % services.length);
@@ -801,14 +1105,45 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-[1.2fr_0.8fr] gap-6 md:gap-8 items-start">
+          <div className="reveal-item -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 md:mb-8 md:grid md:grid-cols-3 md:gap-3 xl:grid-cols-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {services.map((service, index) => {
+              const isActive = activeService === index;
+
+              return (
+                <button
+                  type="button"
+                  key={service.id}
+                  onClick={() => selectService(index)}
+                  aria-pressed={isActive}
+                  className={`relative flex min-w-[200px] shrink-0 flex-col items-start gap-2 overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 md:min-w-0 ${
+                    isActive
+                      ? 'border-red-700 bg-red-700 text-white shadow-xl shadow-red-900/25'
+                      : 'border-zinc-200 bg-white text-zinc-900 hover:-translate-y-0.5 hover:border-red-700/60 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-white dark:hover:border-red-700/60'
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-black tracking-[0.3em] ${
+                      isActive ? 'text-white/70' : 'text-red-700'
+                    }`}
+                  >
+                    {service.id}
+                  </span>
+                  <span className="text-[13px] font-black uppercase leading-tight tracking-tight">
+                    {service.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_0.75fr] gap-6 md:gap-8 items-start">
             <div className="reveal-item">
-              <div className="relative h-[340px] sm:h-[400px] md:h-[460px] xl:h-[500px] rounded-[24px] overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black shadow-2xl shadow-zinc-950/10">
+              <div className="relative h-[340px] sm:h-[420px] md:h-[480px] xl:h-[675px] rounded-[24px] overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black shadow-2xl shadow-zinc-950/10">
                 {currentServicePhotoIsVideo ? (
                   <video
                     key={currentServicePhoto}
                     src={currentServicePhoto}
-                    className="h-full w-full object-cover"
+                    className="media-fade h-full w-full object-cover"
                     autoPlay
                     muted
                     loop
@@ -821,17 +1156,20 @@ export default function Home() {
                     src={currentServicePhoto}
                     alt={currentService.title}
                     fill
-                    sizes="(min-width: 1280px) 720px, (min-width: 768px) 58vw, 100vw"
-                    className="object-cover"
+                    sizes="(min-width: 1280px) 760px, (min-width: 768px) 90vw, 100vw"
+                    className="media-fade object-cover"
                   />
                 )}
 
+                <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/5 to-black/55 pointer-events-none" />
+
                 <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 p-4 sm:p-6">
                   <div>
-                    <span className="text-white/75 text-[10px] sm:text-xs font-black tracking-[0.35em] uppercase">
-                      {currentService.id} / 06
+                    <span className="inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-white/85 text-[10px] sm:text-xs font-black tracking-[0.3em] uppercase backdrop-blur">
+                      <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                      {currentService.id} / {String(services.length).padStart(2, '0')}
                     </span>
-                    <h4 className="mt-3 max-w-3xl text-[1.35rem] leading-[0.95] sm:text-3xl md:text-4xl font-black text-white uppercase tracking-tighter drop-shadow-2xl">
+                    <h4 className="mt-3 max-w-3xl text-[1.45rem] leading-[0.95] sm:text-3xl md:text-5xl font-black text-white uppercase tracking-tighter drop-shadow-2xl">
                       {currentService.title}
                     </h4>
                   </div>
@@ -856,79 +1194,88 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/12 pointer-events-none" />
-                <div className="absolute bottom-5 left-5 z-20 flex items-center gap-2">
-                  {currentService.photos.map((_, index) => (
-                    <button
-                      type="button"
-                      key={`${currentService.id}-dot-${index}`}
-                      onClick={() => setActivePhoto(index)}
-                      className="grid h-7 w-7 place-items-center rounded-full transition-all active:scale-95 touch-manipulation"
-                      aria-label={`Foto ${index + 1}`}
-                    >
-                      <span
-                        className={`h-2.5 rounded-full transition-all ${
-                          activePhoto === index
-                            ? 'w-5 bg-red-600'
-                            : 'w-2.5 bg-white/70 hover:bg-white'
-                        }`}
-                      />
-                    </button>
-                  ))}
+                <div className="absolute bottom-5 left-4 right-4 sm:left-6 sm:right-6 z-20 flex items-end justify-between gap-4">
+                  <p className="hidden sm:block max-w-md text-sm font-semibold text-white/90 drop-shadow-lg">
+                    {currentService.subtitle}
+                  </p>
+
+                  <div className="flex items-center gap-1">
+                    {currentService.photos.map((_, index) => (
+                      <button
+                        type="button"
+                        key={`${currentService.id}-dot-${index}`}
+                        onClick={() => setActivePhoto(index)}
+                        className="grid h-7 w-7 place-items-center rounded-full transition-all active:scale-95 touch-manipulation"
+                        aria-label={`Foto ${index + 1}`}
+                      >
+                        <span
+                          className={`h-2.5 rounded-full transition-all ${
+                            activePhoto === index
+                              ? 'w-6 bg-red-600'
+                              : 'w-2.5 bg-white/70 hover:bg-white'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-5 rounded-[24px] border border-zinc-200 bg-white p-5 shadow-xl shadow-zinc-950/5 dark:border-zinc-800 dark:bg-zinc-900/60">
-                <p className="text-red-700 font-black uppercase tracking-[0.22em] text-[11px] mb-3">
-                  {currentService.subtitle}
-                </p>
-                <p className="text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed">
-                  {currentService.description}
-                </p>
-
-                <a
-                  href="#contato"
-                  className="mt-5 inline-flex w-full sm:w-auto items-center justify-center bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-3 rounded-xl md:rounded-sm transition-all shadow-lg shadow-red-900/20 uppercase text-[10px] tracking-widest active:scale-95"
-                >
-                  Solicitar orçamento
-                </a>
+                <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-white/15">
+                  <div
+                    key={`${activeService}-${activePhoto}`}
+                    className="service-progress h-full bg-red-600"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="reveal-item flex flex-col gap-6">
-              <div className="rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/60 p-5 sm:p-6 md:p-8 backdrop-blur-sm shadow-xl shadow-zinc-950/5">
-                <span className="text-zinc-500 dark:text-white/60 text-[11px] font-black uppercase tracking-[0.35em] mb-6 block">
+            <div className="reveal-item flex flex-col gap-5">
+              <div className="flex-1 rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/60 p-6 md:p-8 backdrop-blur-sm shadow-xl shadow-zinc-950/5">
+                <span className="text-red-700 text-[11px] font-black uppercase tracking-[0.3em] block">
                   Detalhes do serviço
                 </span>
+                <p className="mt-4 min-h-[4.6rem] md:min-h-[5.2rem] text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed line-clamp-4">
+                  {currentService.description}
+                </p>
 
-                <ul className="space-y-4">
-                  {currentService.items.map((item, index) => (
+                <ul className="mt-6 space-y-3">
+                  {currentService.items.map((item) => (
                     <li
-                      key={index}
-                      className="flex items-start gap-4 text-zinc-700 dark:text-white/90 text-sm md:text-base leading-relaxed border-b border-zinc-200 dark:border-white/10 pb-4"
+                      key={item}
+                      className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-800 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/90 text-sm font-semibold"
                     >
-                      <span className="mt-2 w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-red-700 text-white">
+                        <CheckIcon />
+                      </span>
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="flex min-h-[210px] items-center justify-center p-8">
-                <Image
-                  src="/logopreta.png"
-                  alt="JP Transportes e Viagens"
-                  width={275}
-                  height={112}
-                  className="h-28 w-auto object-contain dark:hidden"
-                />
-                <Image
-                  src="/logobranca.png"
-                  alt="JP Transportes e Viagens"
-                  width={275}
-                  height={112}
-                  className="hidden h-28 w-auto object-contain dark:block"
-                />
+              <div className="relative overflow-hidden rounded-[24px] bg-zinc-950 p-6 md:p-7 text-white shadow-2xl shadow-zinc-950/20 dark:border dark:border-red-900/40">
+                <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-red-700/35 blur-[70px]" />
+                <p className="relative text-[11px] font-black uppercase tracking-[0.3em] text-red-400">
+                  Orçamento rápido
+                </p>
+                <p className="relative mt-3 min-h-[2.5rem] md:min-h-[3rem] text-xl md:text-2xl font-black uppercase leading-[1] tracking-tighter line-clamp-2">
+                  Fale com a JP sobre {currentService.title}
+                </p>
+                <div className="relative mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <a
+                    href={serviceQuoteUrl}
+                    onClick={(event) => trackWhatsAppClick(event, serviceQuoteUrl)}
+                    className="inline-flex items-center justify-center gap-3 rounded-xl bg-red-700 px-6 py-3.5 text-[11px] font-black uppercase tracking-[0.18em] text-white transition-all hover:bg-red-600 active:scale-95"
+                  >
+                    Chamar no WhatsApp →
+                  </a>
+                  <a
+                    href="#contato"
+                    className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white/65 transition-colors hover:text-white"
+                  >
+                    ou preencha o formulário
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -954,11 +1301,11 @@ export default function Home() {
             </div>
 
             <p className="max-w-md text-zinc-600 dark:text-white/80 text-sm md:text-base leading-relaxed font-medium border-l-2 border-red-700 dark:border-white pl-5">
-              Uma apresentação mais forte da estrutura da empresa para reforçar segurança, confiança e capacidade de atendimento.
+              Double decks, ônibus rodoviários, vans e carro executivo prontos para levar seu grupo com conforto, segurança e pontualidade.
             </p>
           </div>
 
-          <FleetCarousel />
+          <FleetShowcase />
         </div>
       </section>
 

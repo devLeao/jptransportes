@@ -331,3 +331,40 @@ section[id] {
     animation: particle-sway 13s ease-in-out infinite !important;
   }
 }
+
+.media-fade {
+  animation: media-fade 0.7s ease backwards;
+}
+
+@keyframes media-fade {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.service-progress {
+  width: 100%;
+  transform-origin: left center;
+  animation: service-progress 4.5s linear both;
+}
+
+@keyframes service-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-fade,
+  .service-progress {
+    animation: none;
+  }
+}
