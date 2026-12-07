@@ -1136,9 +1136,9 @@ export default function Home() {
             })}
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_0.75fr] gap-6 md:gap-8 items-stretch">
+          <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_0.75fr] gap-6 md:gap-8 items-start">
             <div className="reveal-item">
-              <div className="relative h-[340px] sm:h-[420px] md:h-[480px] xl:h-full xl:min-h-[540px] rounded-[24px] overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black shadow-2xl shadow-zinc-950/10">
+              <div className="relative h-[340px] sm:h-[420px] md:h-[480px] xl:h-[600px] rounded-[24px] overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black shadow-2xl shadow-zinc-950/10">
                 {currentServicePhotoIsVideo ? (
                   <video
                     key={currentServicePhoto}
@@ -1234,7 +1234,7 @@ export default function Home() {
                 <span className="text-red-700 text-[11px] font-black uppercase tracking-[0.3em] block">
                   Detalhes do serviço
                 </span>
-                <p className="mt-4 text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed">
+                <p className="mt-4 min-h-[4.6rem] md:min-h-[5.2rem] text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed line-clamp-4">
                   {currentService.description}
                 </p>
 
@@ -1258,7 +1258,7 @@ export default function Home() {
                 <p className="relative text-[11px] font-black uppercase tracking-[0.3em] text-red-400">
                   Orçamento rápido
                 </p>
-                <p className="relative mt-3 text-xl md:text-2xl font-black uppercase leading-[1] tracking-tighter">
+                <p className="relative mt-3 min-h-[2.5rem] md:min-h-[3rem] text-xl md:text-2xl font-black uppercase leading-[1] tracking-tighter line-clamp-2">
                   Fale com a JP sobre {currentService.title}
                 </p>
                 <div className="relative mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
