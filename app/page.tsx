@@ -1138,7 +1138,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 xl:grid-cols-[1.25fr_0.75fr] gap-6 md:gap-8 items-start">
             <div className="reveal-item">
-              <div className="relative h-[340px] sm:h-[420px] md:h-[480px] xl:h-[600px] rounded-[24px] overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black shadow-2xl shadow-zinc-950/10">
+              <div className="relative h-[340px] sm:h-[420px] md:h-[480px] xl:h-[675px] rounded-[24px] overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-black shadow-2xl shadow-zinc-950/10">
                 {currentServicePhotoIsVideo ? (
                   <video
                     key={currentServicePhoto}
