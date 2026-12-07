@@ -140,6 +140,7 @@ type FleetVehicle = {
   capacity: string;
   description: string;
   features?: string[];
+  idealFor?: string[];
   badge?: string;
   photos: FleetPhoto[];
 };
@@ -188,6 +189,7 @@ const fleet: FleetVehicle[] = [
     capacity: '53 lugares',
     description:
       'Veículo amplo para rotas corporativas, turismo e viagens com atendimento estruturado para grupos.',
+    idealFor: ['Rotas corporativas', 'Turismo', 'Viagens em grupo'],
     photos: [
       { label: 'Externa', src: '/frota/onibusvolvo.jpeg' },
       { label: 'Interna', src: '/frota/onibusvolvointerna.jpeg' },
@@ -219,6 +221,7 @@ const fleet: FleetVehicle[] = [
     capacity: '60 lugares',
     description:
       'Modelo double deck indicado para viagens de longa distância, turismo e operações premium em grupo.',
+    idealFor: ['Longa distância', 'Turismo', 'Grupos grandes'],
     photos: [
       { label: 'Externa', src: '/frota/dd.jpeg' },
       { label: 'Interna', src: '/frota/internodd.jpeg' },
@@ -231,6 +234,7 @@ const fleet: FleetVehicle[] = [
     capacity: '44 lugares',
     description:
       'Opção rodoviária confortável para excursões, fretamento e deslocamentos planejados com alta capacidade.',
+    idealFor: ['Excursões', 'Fretamento', 'Viagens planejadas'],
     photos: [
       { label: 'Externa', src: '/frota/ld.jpeg' },
       { label: 'Interna', src: '/frota/internold.jpeg' },
@@ -243,6 +247,7 @@ const fleet: FleetVehicle[] = [
     capacity: '15 lugares',
     description:
       'Van versátil para transfers, eventos, empresas e grupos menores que precisam de agilidade.',
+    idealFor: ['Transfers', 'Eventos', 'Empresas'],
     photos: [
       { label: 'Externa', src: '/frota/van313.jpeg' },
     ],
@@ -254,6 +259,7 @@ const fleet: FleetVehicle[] = [
     capacity: '15 lugares',
     description:
       'Ideal para grupos médios, transporte empresarial, passeios e deslocamentos com mais flexibilidade.',
+    idealFor: ['Transporte empresarial', 'Passeios', 'Grupos médios'],
     photos: [
       { label: 'Externa', src: '/frota/van415.jpeg' },
       { label: 'Interna', src: '/frota/van415interna.jpeg' },
@@ -266,6 +272,7 @@ const fleet: FleetVehicle[] = [
     capacity: '17 lugares',
     description:
       'Van de maior capacidade para operações em grupo, fretamento e viagens curtas com conforto.',
+    idealFor: ['Fretamento', 'Viagens curtas', 'Grupos'],
     photos: [
       { label: 'Externa', src: '/frota/van515.jpeg' },
       { label: 'Interna', src: '/frota/van515interna.jpeg' },
@@ -278,6 +285,7 @@ const fleet: FleetVehicle[] = [
     capacity: '7 lugares',
     description:
       'Atendimento privativo para executivos, aeroportos e deslocamentos discretos com mais conforto.',
+    idealFor: ['Executivos', 'Aeroportos', 'Atendimento privativo'],
     photos: [
       { label: 'Externa', src: '/frota/carroprivado.mp4', type: 'video' },
       { label: 'Interna', src: '/frota/privadointerno.jpeg' },
@@ -471,6 +479,25 @@ function FleetCard({ vehicle }: { vehicle: FleetVehicle }) {
               </li>
             ))}
           </ul>
+        )}
+
+        {!vehicle.features && vehicle.idealFor && (
+          <div className="mt-5">
+            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-400 dark:text-white/45">
+              Ideal para
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {vehicle.idealFor.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-[12px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
         )}
 
         <div className="mt-auto pt-6">
